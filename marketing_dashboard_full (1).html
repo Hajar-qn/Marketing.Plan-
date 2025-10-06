@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لوحة الخطة التسويقية — Marketing Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{--primary:#0f7490;--accent:#2563eb}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+    .card{background:white;border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(20,20,40,0.06);}
+    .small-muted{font-size:12px;color:#6b7280}
+    input, textarea, select{outline:none}
+    .tab-active{background:var(--accent);color:white}
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- HEADER -->
+  <header class="bg-gradient-to-r from-sky-600 to-indigo-600 text-white p-4 shadow">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold">خطة تسويقية 2025/2026</h1>
+        <div class="text-sm opacity-80 mt-1">الرسالة التسويقية: <strong id="marketingMessageDisplay">راحتك تبدأ معنا</strong></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="saveAll" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded">حفظ</button>
+        <button id="resetAll" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-white">إعادة تعيين</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 grid grid-cols-12 gap-6">
+
+    <!-- SIDEBAR -->
+    <aside class="col-span-3 space-y-4">
+      <div class="card">
+        <h3 class="font-semibold">السنة</h3>
+        <div id="yearsList" class="mt-3 space-y-2"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-semibold">الرسالة التسويقية</h3>
+        <div class="mt-2">
+          <input id="msgInput" class="w-full border rounded p-2" placeholder="الرسالة..." />
+          <button id="msgSave" class="mt-2 w-full bg-sky-600 text-white py-2 rounded">حفظ الرسالة</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-semibold">الأهداف الرئيسية</h3>
+        <ul class="mt-3 space-y-2 text-sm">
+          <li class="flex gap-2 items-start"><span class="text-xl">📈</span><div>زيادة الوعي بالعلامة التجارية بنسبة <strong>40%</strong> خلال سنة.</div></li>
+          <li class="flex gap-2 items-start"><span class="text-xl">💰</span><div>زيادة المبيعات عبر المتجر الإلكتروني والفروع بنسبة <strong>20%</strong>.</div></li>
+          <li class="flex gap-2 items-start"><span class="text-xl">🌐</span><div>بناء مجتمع رقمي نشط يساهم في التفاعل المستمر مع الحملات.</div></li>
+          <li class="flex gap-2 items-start"><span class="text-xl">🤝</span><div>تحويل المتابعين إلى عملاء فعليين عبر حملات موجهة.</div></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="font-semibold">المختصر</h3>
+        <div class="mt-2 small-muted">إجمالي المهام: <span id="statTasks">0</span></div>
+        <div class="mt-1 small-muted">المهام المنجزة: <span id="statCompleted">0</span></div>
+        <div class="mt-1 small-muted">التقارير: <span id="statReports">0</span></div>
+        <div class="mt-1 small-muted">أحداث الجدول الزمني: <span id="statTimeline">0</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section class="col-span-9 space-y-4">
+
+      <!-- Months grid -->
+      <div id="monthsCard" class="card">
+        <div class="flex justify-between items-center">
+          <h2 class="font-semibold">السنوات والشهور</h2>
+          <div class="flex gap-2 items-center">
+            <button id="addYearBtn" class="px-3 py-1 bg-sky-600 text-white rounded">أضف سنة</button>
+            <select id="yearSelect" class="border rounded px-2 py-1">
+              <!-- auto -->
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4" id="monthsContainer">
+          <!-- months rendered here -->
+        </div>
+      </div>
+
+      <!-- Month detail -->
+      <div id="monthDetail" class="card hidden">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 id="monthTitle" class="text-lg font-semibold"></h3>
+            <div id="monthSub" class="small-muted mt-1"></div>
+          </div>
+          <div class="flex gap-2">
+            <button id="backBtn" class="px-3 py-1 border rounded">العودة</button>
+            <button id="saveMonthBtn" class="px-3 py-1 bg-green-600 text-white rounded">حفظ</button>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Platforms KPIs -->
+        <section>
+          <h4 class="font-semibold">أداء المنصات</h4>
+          <div id="platformsArea" class="grid grid-cols-3 gap-3 mt-3"></div>
+        </section>
+
+        <hr class="my-3">
+
+        <!-- Events & budget -->
+        <section>
+          <h4 class="font-semibold">الأحداث والميزانية</h4>
+          <div class="flex gap-2 mt-2">
+            <input id="evName" class="border rounded px-2 py-1 flex-1" placeholder="اسم الحدث" />
+            <input id="evDate" type="date" class="border rounded px-2 py-1" />
+            <input id="evCost" type="number" class="border rounded px-2 py-1 w-40" placeholder="الميزانية (SAR)" />
+            <button id="addEventBtn" class="bg-indigo-600 text-white px-3 py-1 rounded">أضف حدث</button>
+          </div>
+          <div class="mt-3 overflow-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-100"><tr><th class="p-2">الحدث</th><th class="p-2">التاريخ</th><th class="p-2">الميزانية</th><th class="p-2">تحكم</th></tr></thead>
+              <tbody id="eventsTbody"></tbody>
+            </table>
+          </div>
+          <div class="mt-3">
+            <label class="small-muted">ميزانية إجمالية للشهر (SAR)</label>
+            <input id="monthBudget" type="number" class="border rounded px-2 py-1 w-48" />
+          </div>
+        </section>
+
+        <hr class="my-3">
+
+        <!-- Weeks and daily plan -->
+        <section>
+          <h4 class="font-semibold">الأسابيع وخطة المحتوى</h4>
+          <div id="weeksArea" class="mt-3 space-y-3"></div>
+          <div class="mt-3">
+            <button id="addWeekBtn" class="bg-indigo-600 text-white px-3 py-1 rounded">أضف أسبوع</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tasks & Reports area -->
+      <div class="card">
+        <div class="flex justify-between items-center">
+          <h3 class="font-semibold">المهام والتقارير</h3>
+          <div class="flex gap-2">
+            <button id="openTasksBtn" class="px-3 py-1 border rounded">المهام</button>
+            <button id="openReportsBtn" class="px-3 py-1 border rounded">التقارير</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <div>
+            <h4 class="font-medium">أحدث المهام</h4>
+            <ul id="previewTasks" class="list-disc pl-6 mt-2"></ul>
+          </div>
+          <div>
+            <h4 class="font-medium">التقارير (استيراد ملفات)</h4>
+            <div class="mt-2">
+              <input id="reportFile" type="file" class="hidden" />
+              <button id="importReportBtn" class="bg-sky-600 text-white px-3 py-1 rounded">استيراد ملف تقرير</button>
+              <div id="importMsg" class="small-muted mt-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODALS: Tasks and Reports (simple) -->
+  <div id="tasksModal" class="fixed inset-0 bg-black/30 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-4xl rounded p-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-semibold">إدارة المهام</h3>
+        <button id="closeTasksModal" class="px-2 py-1 border rounded">إغلاق</button>
+      </div>
+      <div class="mt-3">
+        <button id="addTaskModalBtn" class="bg-blue-600 text-white px-3 py-1 rounded">+ مهمة جديدة</button>
+      </div>
+      <div class="mt-3 overflow-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-100"><tr><th class="p-2">المهمة</th><th class="p-2">المسؤول</th><th class="p-2">تاريخ</th><th class="p-2">الحالة</th><th class="p-2">أولوية</th><th class="p-2">تحكم</th></tr></thead>
+          <tbody id="tasksTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportsModal" class="fixed inset-0 bg-black/30 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-3xl rounded p-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-semibold">التقارير</h3>
+        <button id="closeReportsModal" class="px-2 py-1 border rounded">إغلاق</button>
+      </div>
+      <div class="mt-3">
+        <button id="importReportModalBtn" class="bg-sky-600 text-white px-3 py-1 rounded">استيراد ملف</button>
+      </div>
+      <div id="reportsFilesList" class="mt-3 text-sm small-muted"></div>
+    </div>
+  </div>
+
+<script>
+/* ===== state & storage ===== */
+const STORAGE_KEY = "marketing_dashboard_v3";
+let state = {
+  message: "راحتك تبدأ معنا",
+  years: [ {year:2025, months:[]}, {year:2026, months:[]} ],
+  tasks: [],
+  reportsFiles: []
+};
+const PLATFORMS = [
+  {key:'tiktok', label:'تيك توك', emoji:'🎵'},
+  {key:'snap', label:'سناب شات', emoji:'👻'},
+  {key:'insta', label:'انستقرام', emoji:'📸'},
+  {key:'wa', label:'واتس اب', emoji:'💬'},
+  {key:'twitter', label:'تويتر', emoji:'🐦'},
+  {key:'website', label:'الموقع', emoji:'🌐'}
+];
+
+function createEmptyMonth(n){
+  return {
+    month:n,
+    platforms: PLATFORMS.map(p=>({key:p.key, followers_delta:0, ctr:0, shares:0, link:''})),
+    events: [],
+    budget: 0,
+    weeks: []
+  };
+}
+
+function loadState(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){ try{ state = JSON.parse(raw); }catch(e){ console.error(e); } }
+  // ensure months exist
+  state.years.forEach(y=>{ if(!y.months || y.months.length===0) y.months = Array.from({length:12}).map((_,i)=>createEmptyMonth(i+1)); });
+  document.getElementById('marketingMessageDisplay').textContent = state.message || "راحتك تبدأ معنا";
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderPreview(); updateStats(); }
+
+/* ===== render years and months ===== */
+const yearsList = document.getElementById('yearsList');
+const monthsContainer = document.getElementById('monthsContainer');
+const yearSelect = document.getElementById('yearSelect');
+
+function renderYears(){
+  yearsList.innerHTML=''; yearSelect.innerHTML='';
+  state.years.forEach((y,yi)=>{
+    const btn = document.createElement('button'); btn.className='px-3 py-1 border rounded w-full text-right'; btn.textContent = y.year; btn.dataset.idx=yi;
+    btn.addEventListener('click', ()=> renderMonths(yi));
+    yearsList.appendChild(btn);
+    const opt = document.createElement('option'); opt.value=yi; opt.textContent=y.year; yearSelect.appendChild(opt);
+  });
+}
+function renderMonths(yearIdx=0){
+  monthsContainer.innerHTML='';
+  const months = ['يناير','فبراير','مارس','ابريل','مايو','يونيو','يوليو','اغسطس','سبتمبر','اكتوبر','نوفمبر','ديسمبر'];
+  const y = state.years[yearIdx];
+  y.months.forEach((m,mi)=>{
+    const card = document.createElement('div'); card.className='p-3 border rounded bg-white mb-2 flex justify-between items-center';
+    card.innerHTML = `<div><div class="font-medium">${months[mi]}</div><div class="small-muted mt-1">أحداث: ${m.events.length} • أسابيع: ${m.weeks.length} • ميزانية: ${m.budget||0} SAR</div></div>
+                      <div class="flex gap-2"><button class="px-2 py-1 border rounded openMonthBtn" data-year="${yearIdx}" data-month="${mi}">فتح</button></div>`;
+    monthsContainer.appendChild(card);
+  });
+  // attach open handlers
+  document.querySelectorAll('.openMonthBtn').forEach(b=> b.addEventListener('click', e=>{
+    const yidx = Number(e.target.dataset.year), midx = Number(e.target.dataset.month);
+    openMonthDetail(yidx, midx);
+  }));
+}
+
+/* ===== month detail UI ===== */
+let currentYear = 0, currentMonth = 0;
+const monthDetail = document.getElementById('monthDetail');
+const monthTitle = document.getElementById('monthTitle');
+const monthSub = document.getElementById('monthSub');
+const platformsArea = document.getElementById('platformsArea');
+const eventsTbody = document.getElementById('eventsTbody');
+const monthBudgetInput = document.getElementById('monthBudget');
+const weeksArea = document.getElementById('weeksArea');
+
+function openMonthDetail(yidx,midx){
+  currentYear = yidx; currentMonth = midx;
+  const m = state.years[yidx].months[midx];
+  const months = ['يناير','فبراير','مارس','ابريل','مايو','يونيو','يوليو','اغسطس','سبتمبر','اكتوبر','نوفمبر','ديسمبر'];
+  monthTitle.textContent = `${months[midx]} ${state.years[yidx].year}`;
+  monthSub.textContent = `أحداث: ${m.events.length} — أسابيع: ${m.weeks.length}`;
+  renderPlatforms(m);
+  renderEvents(m);
+  monthBudgetInput.value = m.budget || '';
+  renderWeeks(m);
+  document.getElementById('monthsCard').classList.add('hidden');
+  monthDetail.classList.remove('hidden');
+}
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  monthDetail.classList.add('hidden');
+  document.getElementById('monthsCard').classList.remove('hidden');
+});
+
+/* platforms rendering & listeners */
+function renderPlatforms(m){
+  platformsArea.innerHTML='';
+  m.platforms.forEach((p,pi)=>{
+    const pf = PLATFORMS.find(x=>x.key===p.key);
+    const block = document.createElement('div'); block.className='p-3 border rounded bg-gray-50';
+    block.innerHTML = `<div class="flex justify-between items-center"><div><div class="text-sm">${pf.emoji} <strong>${pf.label}</strong></div><div class="small-muted mt-1">المتابعين الجدد: <input data-idx="${pi}" class="followers input-num border rounded px-1 w-24" value="${p.followers_delta}"></div></div></div>
+      <div class="mt-2 text-sm">CTR (%) <input data-ctr="${pi}" class="ctr input-num border rounded px-1 w-24" value="${p.ctr}"></div>
+      <div class="mt-2 text-sm">المشاركات <input data-sh="${pi}" class="sh input-num border rounded px-1 w-24" value="${p.shares}"></div>
+      <div class="mt-2 text-sm">رابط <input data-link="${pi}" class="link input-text border rounded px-2 py-1 w-full" value="${p.link||''}" placeholder="https://..."></div>`;
+    platformsArea.appendChild(block);
+  });
+  // attach
+  platformsArea.querySelectorAll('.followers').forEach(el=> el.addEventListener('input', e=>{
+    const idx = Number(e.target.dataset.idx);
+    state.years[currentYear].months[currentMonth].platforms[idx].followers_delta = Number(e.target.value||0);
+    saveState();
+  }));
+  platformsArea.querySelectorAll('.ctr').forEach(el=> el.addEventListener('input', e=>{
+    const idx = Number(e.target.dataset.ctr);
+    state.years[currentYear].months[currentMonth].platforms[idx].ctr = Number(e.target.value||0);
+    saveState();
+  }));
+  platformsArea.querySelectorAll('.sh').forEach(el=> el.addEventListener('input', e=>{
+    const idx = Number(e.target.dataset.sh);
+    state.years[currentYear].months[currentMonth].platforms[idx].shares = Number(e.target.value||0);
+    saveState();
+  }));
+  platformsArea.querySelectorAll('.link').forEach(el=> el.addEventListener('input', e=>{
+    const idx = Number(e.target.dataset.link);
+    state.years[currentYear].months[currentMonth].platforms[idx].link = e.target.value||'';
+    saveState();
+  }));
+}
+
+/* events */
+document.getElementById('addEventBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('evName').value.trim();
+  const date = document.getElementById('evDate').value;
+  const cost = Number(document.getElementById('evCost').value||0);
+  if(!name || !date){ alert('ادخل اسم وتاريخ الحدث'); return; }
+  state.years[currentYear].months[currentMonth].events.push({name,date,cost});
+  document.getElementById('evName').value=''; document.getElementById('evDate').value=''; document.getElementById('evCost').value='';
+  saveState(); renderEvents(state.years[currentYear].months[currentMonth]);
+  renderMonths(currentYear);
+});
+function renderEvents(m){
+  eventsTbody.innerHTML='';
+  m.events.forEach((ev,ei)=>{
+    const tr = document.createElement('tr'); tr.innerHTML = `<td class="p-2 border">${ev.name}</td><td class="p-2 border">${ev.date}</td><td class="p-2 border">${ev.cost}</td><td class="p-2 border text-center"><button data-ev="${ei}" class="delEv bg-red-500 text-white px-2 py-1 rounded">حذف</button></td>`;
+    eventsTbody.appendChild(tr);
+  });
+  eventsTbody.querySelectorAll('.delEv').forEach(b=> b.addEventListener('click', e=>{
+    const idx = Number(e.target.dataset.ev);
+    state.years[currentYear].months[currentMonth].events.splice(idx,1);
+    saveState(); renderEvents(state.years[currentYear].months[currentMonth]); renderMonths(currentYear);
+  }));
+}
+
+monthBudgetInput.addEventListener('input', ()=> {
+  state.years[currentYear].months[currentMonth].budget = Number(monthBudgetInput.value||0);
+  saveState();
+});
+
+/* weeks and daily plan - ensure daily inputs save immediately */
+function renderWeeks(m){
+  weeksArea.innerHTML='';
+  m.weeks.forEach((w,wi)=>{
+    const wrapper = document.createElement('div'); wrapper.className='border rounded';
+    wrapper.innerHTML = `<div class="p-2 bg-gray-100 flex justify-between items-center cursor-pointer weekHeader"><div class="font-medium">أسبوع ${wi+1} ${w.title?'- '+w.title:''}</div><div class="small-muted">عرض / تعديل</div></div>
+      <div class="p-3 weekBody hidden">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-sm">عنوان الأسبوع</label><input class="w-full border rounded px-2 py-1 wkTitle" value="${w.title||''}"></div>
+          <div><label class="text-sm">الأهداف</label><textarea class="w-full border rounded p-2 wkGoals">${w.goals||''}</textarea></div>
+          <div><label class="text-sm">المحتوى</label><textarea class="w-full border rounded p-2 wkContent">${w.content||''}</textarea></div>
+          <div><label class="text-sm">البراند/المنتجات</label><textarea class="w-full border rounded p-2 wkBrand">${w.brand_products||''}</textarea></div>
+          <div><label class="text-sm">النتائج المتوقعة</label><textarea class="w-full border rounded p-2 wkResults">${w.results||''}</textarea></div>
+        </div>
+
+# truncated due to message length - saving remaining content in file
